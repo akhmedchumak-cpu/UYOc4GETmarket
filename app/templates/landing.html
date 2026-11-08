@@ -1,0 +1,69 @@
+﻿{% extends "base.html" %}
+{% block content %}
+
+<section class="hero">
+    <div class="swiper hero-swiper">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide">
+                <div class="slide-content">
+                    <div class="slide-text">
+                        <h2>Новая коллекция 2026</h2>
+                        <p>Бейсболки, которые говорят за тебя</p>
+                    </div>
+                    <img src="/static/img/cap1.jpg" alt="Бейсболка">
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="slide-content">
+                    <div class="slide-text">
+                        <h2>Уют вне времени</h2>
+                        <p>Худи из премиального футера</p>
+                    </div>
+                    <img src="/static/img/hoodie1.jpg" alt="Худи">
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <div class="slide-content">
+                    <div class="slide-text">
+                        <h2>Специальный дроп</h2>
+                        <p>Футболки ограниченной серии</p>
+                    </div>
+                    <img src="/static/img/tshirt1.jpg" alt="Футболка">
+                </div>
+            </div>
+        </div>
+        <div class="swiper-pagination"></div>
+    </div>
+</section>
+
+<section class="latest-products" id="catalog">
+    <div class="container">
+        <h2 class="section-title">Последние релизы</h2>
+        <div class="product-grid"
+             x-data='{ products: {{ products_json | safe }} }'>
+            <template x-for="product in products" :key="product.id">
+                <div class="product-card">
+                    <a :href="'/product/' + product.id">
+                        <img :src="product.image" :alt="product.name">
+                        <div class="product-info">
+                            <h3 x-text="product.name"></h3>
+                            <span class="price" x-text="'$' + product.price.toFixed(2)"></span>
+                        </div>
+                    </a>
+                    <button class="fav-btn"
+                            @click.prevent.stop="$store.favorites.toggle({
+                                id: product.id,
+                                name: product.name,
+                                image: product.image,
+                                price: product.price
+                            })"
+                            :class="{ 'is-favorite': $store.favorites.isFavorite(product.id) }">
+                        &#9829;
+                    </button>
+                </div>
+            </template>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

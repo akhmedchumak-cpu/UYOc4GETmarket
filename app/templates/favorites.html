@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="favorites-page" x-data="favoritesData()" x-init="loadFavorites()">
+  <div class="container">
+    <h1 class="section-title">Избранное</h1>
+
+    <p x-show="items.length === 0" class="empty-message">ПУСТО</p>
+
+    <div x-show="items.length > 0" class="product-grid">
+      <template x-for="product in items" :key="product.id">
+        <div class="product-card">
+          <a :href="'/product/' + product.id">
+            <img :src="product.image" :alt="product.name">
+            <div class="product-info">
+              <h3 x-text="product.name"></h3>
+              <span class="price" x-text="'$' + product.price.toFixed(2)"></span>
+            </div>
+          </a>
+          <button class="remove-fav-btn"
+                  @click.prevent.stop="removeItem(product.id)">
+            Удалить
+          </button>
+        </div>
+      </template>
+    </div>
+  </div>
+</section>
+
+<script>
+  function favoritesData() {
+    return {
+      items: [],
+      loadFavorites() {
+        this.items = JSON.parse(localStorage.getItem('uyo_favorites') || '[]');
+      },
+      removeItem(productId) {
+        this.items = this.items.filter(item => item.id !== productId);
+        localStorage.setItem('uyo_favorites', JSON.stringify(this.items));
+        window.dispatchEvent(new CustomEvent('favorites-updated'));
+      }
+    }
+  }
+</script>
+{% endblock %}

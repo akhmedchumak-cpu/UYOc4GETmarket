@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UYO / C4 GET MARKET</title>
+
+    <!-- Шрифт Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+
+    <!-- Наши стили -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- ПРЕЛОАДЕР (мигающий логотип) -->
+    <div id="preloader">
+        <div class="preloader-logo">
+            <span class="logo-text">UYO</span>
+        </div>
+    </div>
+
+    <!-- ХЕДЕР (фиксированная плашка) -->
+    <header class="header" x-data="{ catalogOpen: false }">
+        <div class="container header-inner">
+            <a href="/" class="logo">UYO</a>
+            <nav class="nav">
+                <div class="nav-item" @mouseenter="catalogOpen = true" @mouseleave="catalogOpen = false">
+                    <span class="nav-link">КАТАЛОГ</span>
+                    <div class="catalog-dropdown" x-show="catalogOpen" x-transition>
+                        <a href="/catalog?filter=all">ALL</a>
+                        <a href="/catalog?filter=special">SPECIAL</a>
+                    </div>
+                </div>
+                <a href="/favorites" class="nav-link" x-data>
+                    &#9829; Избранное
+                    <span x-show="$store.favorites.count > 0" class="fav-count" x-text="$store.favorites.count"></span>
+                </a>
+                <a href="/cart" class="nav-link" x-data>
+                    &#128722; Корзина
+                    <span x-show="$store.cart.count > 0" class="cart-count" x-text="$store.cart.count"></span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+<main class="page-content">
+    {% block content %}{% endblock %}
+</main>
+
+    <!-- ФУТЕР -->
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div class="footer-links">
+                <a href="/buyers">ПОКУПАТЕЛЯМ</a>
+                <a href="/contacts">КОНТАКТЫ</a>
+                <a href="/offer">ПУБЛИЧНАЯ ОФЕРТА</a>
+                <a href="/privacy">КОНФИДЕНЦИАЛЬНОСТЬ</a>
+            </div>
+            <div class="footer-socials">
+                <a href="#"><img src="/static/img/logotelegram.jpg" alt="Telegram" class="social-icon"></a>
+                <a href="#"><img src="/static/img/logoinstagram.png" alt="Instagram" class="social-icon"></a>
+            </div>
+            <div class="footer-subscribe">
+                <form action="/api/v1/subscribe" method="POST" @submit.prevent="subscribe($event)">
+                    <input type="email" placeholder="Ваш email" required>
+                    <label><input type="checkbox" required> Согласие на обработку данных</label>
+                    <button type="submit">Подписаться</button>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 UYO / C4 GET MARKET</p>
+        </div>
+    </footer>
+
+    <!-- Скрипты -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="/static/js/main.js"></script>
+<script>
+    document.addEventListener('alpine:init', () => {
+        // Корзина
+        Alpine.store('cart', {
+            items: JSON.parse(localStorage.getItem('uyo_cart') || '[]'),
+            get count() {
+                return this.items.reduce((sum, item) => sum + item.quantity, 0);
+            },
+            refresh() {
+                this.items = JSON.parse(localStorage.getItem('uyo_cart') || '[]');
+            }
+        });
+
+        // Избранное
+        Alpine.store('favorites', {
+            items: JSON.parse(localStorage.getItem('uyo_favorites') || '[]'),
+            get count() {
+                return this.items.length;
+            },
+            isFavorite(productId) {
+                return this.items.some(item => item.id === productId);
+            },
+            toggle(product) {
+                const index = this.items.findIndex(item => item.id === product.id);
+                if (index > -1) {
+                    this.items.splice(index, 1);
+                } else {
+                    this.items.push(product);
+                }
+                localStorage.setItem('uyo_favorites', JSON.stringify(this.items));
+            },
+            refresh() {
+                this.items = JSON.parse(localStorage.getItem('uyo_favorites') || '[]');
+            }
+        });
+
+        // Слушатели для обновления обоих счётчиков
+        window.addEventListener('cart-updated', () => {
+            Alpine.store('cart').refresh();
+        });
+        window.addEventListener('favorites-updated', () => {
+            Alpine.store('favorites').refresh();
+        });
+    });
+</script>
+</body>
+</html>

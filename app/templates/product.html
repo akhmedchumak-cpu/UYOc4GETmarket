@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="product-detail"
+         x-data="{
+            currentImage: '{{ product.image }}',
+            selectedSize: {% if product.sizes|length == 1 %}'{{ product.sizes[0] }}'{% else %}null{% endif %},
+            error: false,
+            quantity: 1,
+            addToCart() {
+                if (!this.selectedSize) {
+                    this.error = true;
+                    return;
+                }
+                this.error = false;
+                let cart = JSON.parse(localStorage.getItem('uyo_cart') || '[]');
+                let existing = cart.find(item => item.product_id == {{ product.id }} && item.size == this.selectedSize);
+                if (existing) {
+                    existing.quantity += this.quantity;
+                } else {
+                    cart.push({
+                        product_id: {{ product.id }},
+                        name: '{{ product.name }}',
+                        image: '{{ product.image }}',
+                        price: {{ product.price }},
+                        size: this.selectedSize,
+                        quantity: this.quantity
+                    });
+                }
+                localStorage.setItem('uyo_cart', JSON.stringify(cart));
+                window.dispatchEvent(new CustomEvent('cart-updated'));
+                alert('Товар добавлен в корзину!');
+            }
+         }">
+  <div class="container product-layout">
+    <div class="product-gallery">
+      <div class="main-image">
+        <img :src="currentImage" alt="{{ product.name }}">
+      </div>
+      {% if product.images|length > 1 %}
+      <div class="thumbnails">
+        {% for img in product.images %}
+          <img src="{{ img }}"
+               @click="currentImage = '{{ img }}'"
+               :class="{ 'active': currentImage === '{{ img }}' }"
+               alt="thumbnail">
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="product-meta">
+      <h1>{{ product.name }}</h1>
+      <p class="price">${{ product.price }}</p>
+      <p class="description">{{ product.description }}</p>
+
+      <div class="sizes">
+        <span>Размеры:</span>
+        <div class="size-options">
+          {% for size in product.sizes %}
+            <button
+              class="size-btn"
+              :class="{ 'selected': selectedSize === '{{ size }}' }"
+              @click="selectedSize = '{{ size }}'; error = false">
+              {{ size }}
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div x-show="error" class="size-error">Выберите размер</div>
+
+      <button class="add-to-cart" @click="addToCart()">
+        Добавить в корзину
+      </button>
+        <button class="fav-btn-detail"
+        @click="$store.favorites.toggle({
+            id: {{ product.id }},
+            name: '{{ product.name }}',
+            image: '{{ product.image }}',
+            price: {{ product.price }}
+        })"
+        :class="{ 'is-favorite': $store.favorites.isFavorite({{ product.id }}) }">
+    <span x-text="$store.favorites.isFavorite({{ product.id }}) ? '♥' : '♡'"></span>
+    <span>В избранное</span>
+        </button>
+    </div>
+  </div>
+</section>
+{% endblock %}

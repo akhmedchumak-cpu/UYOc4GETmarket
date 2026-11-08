@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="cart-page" x-data="cartData()" x-init="loadCart()">
+  <div class="container">
+    <h1 class="section-title">Корзина</h1>
+
+    <!-- Если корзина пуста -->
+    <p x-show="items.length === 0" class="empty-message">ПУСТО</p>
+
+    <!-- Если есть товары -->
+    <div x-show="items.length > 0" class="cart-items">
+      <template x-for="item in items" :key="item.product_id + '_' + item.size">
+        <div class="cart-item">
+          <img :src="item.image" :alt="item.name" class="cart-item-image">
+          <div class="cart-item-info">
+            <h3 x-text="item.name"></h3>
+            <p class="cart-item-size">Размер: <span x-text="item.size"></span></p>
+            <div class="cart-item-actions">
+              <div class="quantity-control">
+                <button @click="decreaseQuantity(item)">−</button>
+                <span x-text="item.quantity"></span>
+                <button @click="increaseQuantity(item)">+</button>
+              </div>
+              <span class="cart-item-price" x-text="'$' + (item.price * item.quantity).toFixed(2)"></span>
+              <button class="remove-btn" @click="removeItem(item)">Удалить</button>
+            </div>
+          </div>
+        </div>
+      </template>
+      <div class="cart-total">
+        <strong>Итого: <span x-text="'$' + total.toFixed(2)"></span></strong>
+      </div>
+      <div class="cart-checkout">
+        <a href="/checkout" class="checkout-btn">Оформить заказ</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function cartData() {
+    return {
+      items: [],
+      get total() {
+        return this.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      },
+      loadCart() {
+        this.items = JSON.parse(localStorage.getItem('uyo_cart') || '[]');
+      },
+      saveCart() {
+        localStorage.setItem('uyo_cart', JSON.stringify(this.items));
+        window.dispatchEvent(new CustomEvent('cart-updated'));
+      },
+      increaseQuantity(item) {
+        item.quantity++;
+        this.saveCart();
+      },
+      decreaseQuantity(item) {
+        if (item.quantity > 1) {
+          item.quantity--;
+        } else {
+          this.items = this.items.filter(i => i !== item);
+        }
+        this.saveCart();
+      },
+      removeItem(item) {
+        this.items = this.items.filter(i => i !== item);
+        this.saveCart();
+      }
+    }
+  }
+</script>
+{% endblock %}

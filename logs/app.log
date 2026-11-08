@@ -1,0 +1,13 @@
+2026-05-04 10:48:57,296 - INFO - Server started
+2026-05-04 10:49:13,973 - INFO - Server started
+2026-05-04 10:49:17,281 - INFO - GET http://127.0.0.1:8000/
+2026-05-04 10:49:17,930 - INFO - GET http://127.0.0.1:8000/favicon.ico
+2026-05-04 10:49:21,226 - INFO - GET http://127.0.0.1:8000/
+2026-05-04 10:49:21,358 - INFO - GET http://127.0.0.1:8000/favicon.ico
+2026-05-04 10:51:50,919 - INFO - Shutting down
+2026-05-04 10:51:53,685 - INFO - Server started
+2026-05-04 10:52:10,464 - INFO - Shutting down
+2026-05-04 10:52:12,462 - INFO - Server started
+2026-05-04 10:53:01,338 - INFO - GET http://127.0.0.1:8000/
+2026-05-04 10:53:01,621 - INFO - GET http://127.0.0.1:8000/favicon.ico
+2026-05-04 10:54:18,633 - INFO - Shutting down

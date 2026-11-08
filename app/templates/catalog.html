@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="catalog-page">
+  <div class="container">
+    <h1 class="section-title">{% if filter == 'special' %}SPECIAL{% else %}ВСЕ ТОВАРЫ{% endif %}</h1>
+    <div class="product-grid"
+         x-data='{ products: {{ products_json | safe }} }'>
+        <template x-for="product in products" :key="product.id">
+            <div class="product-card">
+                <a :href="'/product/' + product.id">
+                    <img :src="product.image" :alt="product.name">
+                    <div class="product-info">
+                        <h3 x-text="product.name"></h3>
+                        <span class="price" x-text="'$' + product.price.toFixed(2)"></span>
+                    </div>
+                </a>
+                <button class="fav-btn"
+                        @click.prevent.stop="$store.favorites.toggle({
+                            id: product.id,
+                            name: product.name,
+                            image: product.image,
+                            price: product.price
+                        })"
+                        :class="{ 'is-favorite': $store.favorites.isFavorite(product.id) }">
+                    &#9829;
+                </button>
+            </div>
+        </template>
+    </div>
+  </div>
+</section>
+{% endblock %}
