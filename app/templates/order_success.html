@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="success-page">
+  <div class="container">
+    <h2>ВАШ ЗАКАЗ УСПЕШНО ОФОРМЛЕН</h2>
+    <p class="success-number">НОМЕР ВАШЕГО ЗАКАЗА <strong>{{ order_number }}</strong></p>
+    {% if cdek_track %}
+    <p class="success-track">Трек-номер СДЭК: <strong>{{ cdek_track }}</strong></p>
+    {% endif %}
+    <p>Подтверждение отправлено на указанный email.</p>
+    <a href="/" class="success-back-btn">Вернуться на главную</a>
+  </div>
+</section>
+{% endblock %}

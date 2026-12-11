@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="account-page">
+    <div class="container" x-data="accountPage()" x-init="init()">
+        <template x-if="!$store.auth.isAuthenticated">
+            <div class="account-login-prompt">
+                <p>Войдите в аккаунт, чтобы увидеть личный кабинет.</p>
+                <button class="nav-link auth-btn" @click="$dispatch('open-login')">ВХОД</button>
+            </div>
+        </template>
+
+        <template x-if="$store.auth.isAuthenticated">
+            <div>
+                <h1 class="section-title">Личный кабинет</h1>
+
+                <div class="account-info">
+                    <h2>Мои данные</h2>
+                    <p><strong>Email:</strong> <span x-text="$store.auth.user?.email"></span></p>
+                    <p><strong>Телефон:</strong> <span x-text="$store.auth.user?.phone"></span></p>
+                    <p><strong>Скидка по программе лояльности:</strong> <span x-text="($store.auth.user?.discount || 5) + '%'"></span></p>
+                    <p class="loyalty-hint">Совершите 5 заказов от $99, чтобы увеличить скидку до 15%.</p>
+                </div>
+
+                <div class="account-orders">
+                    <h2>История заказов</h2>
+                    <template x-if="!$store.auth.user?.orders || $store.auth.user.orders.length === 0">
+                        <p class="empty-message">У вас пока нет заказов</p>
+                    </template>
+                    <template x-for="order in ($store.auth.user?.orders || []).slice().reverse()" :key="order.id">
+                        <div class="order-card">
+                            <div class="order-header">
+                                <span><strong>Заказ № </strong><span x-text="order.id"></span></span>
+                                <span class="order-status" x-text="order.status"></span>
+                            </div>
+                            <p class="order-date" x-text="new Date(order.date).toLocaleString('ru-RU')"></p>
+                            <div class="order-products">
+                                <template x-for="item in order.items" :key="item.product_id + '_' + item.size">
+                                    <div class="order-product">
+                                        <img :src="item.image" :alt="item.name" class="order-product-img">
+                                        <div>
+                                            <div class="order-product-name" x-text="item.name"></div>
+                                            <div class="order-product-meta">
+                                                Размер: <span x-text="item.size"></span> ·
+                                                <span x-text="item.quantity + ' шт.'"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                            <div class="order-total-line">
+                                Скидка: <span x-text="order.discount_percent + '%'"></span> ·
+                                Итого: <strong x-text="'$' + order.total"></strong>
+                            </div>
+                            <div class="order-track">
+                                Трек-номер СДЭК: <span x-text="order.cdek_track"></span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </div>
+</section>
+
+<script>
+function accountPage() {
+    return {
+        async init() {
+            if (Alpine.store('auth').isAuthenticated) {
+                await Alpine.store('auth').refresh();
+            }
+        }
+    }
+}
+</script>
+{% endblock %}

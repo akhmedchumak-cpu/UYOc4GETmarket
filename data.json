@@ -1,0 +1,45 @@
+{
+  "users": {
+    "Lolikos.fffff@yandex.ru": {
+      "email": "Lolikos.fffff@yandex.ru",
+      "phone": "+79014441408",
+      "password_hash": "ef797c8118f02dfb649607dd5d3f8c7623048c9c063d532cc95c5ed7a898a64f",
+      "created_at": "2026-11-22T14:53:22.237213",
+      "discount": 5,
+      "favorites": [
+        2,
+        1,
+        3,
+        5
+      ],
+      "orders": [
+        {
+          "id": "FPH2WLL589",
+          "date": "2026-11-22T14:54:53.746886",
+          "items": [
+            {
+              "product_id": 2,
+              "name": "Бейсболка C4 White",
+              "image": "/static/img/cap2.jpg",
+              "price": 29.99,
+              "size": "One Size",
+              "quantity": 1
+            }
+          ],
+          "subtotal": 29.99,
+          "discount_percent": 5,
+          "total": 28.49,
+          "status": "СОЗДАН",
+          "cdek_track": "6978572194",
+          "email": "Lolikos.fffff@yandex.ru",
+          "phone": "+79014441408",
+          "fullName": "Чумак Никита Ильич",
+          "city": "Владимир",
+          "address": "ул. Горького, д. 67, кв.6",
+          "deliveryMethod": "cdek_courier",
+          "paymentMethod": "card"
+        }
+      ]
+    }
+  }
+}

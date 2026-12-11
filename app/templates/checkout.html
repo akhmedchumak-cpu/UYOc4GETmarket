@@ -5,15 +5,12 @@
     <h1 class="section-title">Оформление заказа</h1>
 
     <form @submit.prevent="submitOrder" class="checkout-form">
-      <!-- Товары в заказе -->
       <div class="order-summary">
         <h3>Ваш заказ</h3>
         <div class="order-items">
           <template x-for="item in cartItems" :key="item.product_id + '_' + item.size">
             <div class="order-item">
-              <img :src="item.image"
-                   :alt="item.name"
-                   class="order-item-img"
+              <img :src="item.image" :alt="item.name" class="order-item-img"
                    @error="$event.target.src='/static/img/placeholder.png'">
               <div class="order-item-details">
                 <span class="order-item-name" x-text="item.name"></span>
@@ -26,39 +23,24 @@
         </div>
         <div class="order-total">
           Итого: <span x-text="'$' + total.toFixed(2)"></span>
+          <div x-show="discount > 0" class="order-discount">
+            Ваша скидка по программе лояльности: <span x-text="discount + '%'"></span>
+          </div>
         </div>
       </div>
 
-      <!-- Контактная информация -->
       <fieldset>
         <legend>Контактная информация</legend>
-        <label>
-          E-mail:
-          <input type="email" x-model="form.email" required placeholder="email@example.com">
-        </label>
-        <label>
-          Telegram:
-          <input type="text" x-model="form.telegram" placeholder="@username">
-        </label>
-        <label>
-          Телефон:
-          <input type="tel" x-model="form.phone" required placeholder="+7 (000) 000-00-00">
-        </label>
+        <label>E-mail: <input type="email" x-model="form.email" required placeholder="email@example.com"></label>
+        <label>Telegram: <input type="text" x-model="form.telegram" placeholder="@username"></label>
+        <label>Телефон: <input type="tel" x-model="form.phone" required placeholder="+7 (000) 000-00-00"></label>
       </fieldset>
 
-      <!-- Доставка -->
       <fieldset>
         <legend>Доставка</legend>
-        <label>
-          Город:
-          <input type="text" x-model="form.city" required placeholder="Владимир">
-        </label>
-        <label>
-          Адрес (улица, дом, квартира):
-          <input type="text" x-model="form.address" required placeholder="ул. Примерная, д. 1">
-        </label>
-        <label>
-          Способ доставки:
+        <label>Город: <input type="text" x-model="form.city" required placeholder="Владимир"></label>
+        <label>Адрес (улица, дом, квартира): <input type="text" x-model="form.address" required placeholder="ул. Примерная, д. 1"></label>
+        <label>Способ доставки:
           <select x-model="form.deliveryMethod" required>
             <option value="">Выберите способ</option>
             <option value="cdek_pickup">СДЭК — до пункта выдачи, стандарт (от 3 дней, от 661,48 ₽)</option>
@@ -66,57 +48,34 @@
           </select>
         </label>
         <label x-show="form.deliveryMethod === 'cdek_pickup'">
-          Пункт получения:
-          <input type="text" x-model="form.pickupPoint" placeholder="Выберите пункт получения">
+          Пункт получения: <input type="text" x-model="form.pickupPoint" placeholder="Выберите пункт получения">
         </label>
       </fieldset>
 
-      <!-- Получатель -->
       <fieldset>
         <legend>Получатель</legend>
-        <label>
-          ФИО полностью:
-          <input type="text" x-model="form.fullName" required placeholder="Иванов Иван Иванович">
-        </label>
-        <label>
-          ИНН (для международной доставки):
-          <input type="text" x-model="form.inn" placeholder="Только для отправок в республику Казахстан">
-        </label>
-        <label>
-          Сертификат / Промокод:
-          <input type="text" x-model="form.promocode" placeholder="Введите промокод">
-        </label>
+        <label>ФИО полностью: <input type="text" x-model="form.fullName" required placeholder="Иванов Иван Иванович"></label>
+        <label>ИНН (для международной доставки): <input type="text" x-model="form.inn" placeholder="Только для отправок в республику Казахстан"></label>
+        <label>Сертификат / Промокод: <input type="text" x-model="form.promocode" placeholder="Введите промокод"></label>
       </fieldset>
 
-      <!-- Согласие -->
       <label class="checkbox-label">
         <input type="checkbox" x-model="form.agree" required>
-        Я даю согласие на обработку моих персональных данных в соответствии с политикой конфиденциальности
+        <span>
+          Я даю согласие на обработку моих персональных данных в соответствии с
+          <a href="/privacy" target="_blank" rel="noopener" @click.stop>политикой конфиденциальности</a>
+        </span>
       </label>
 
-      <!-- Способ оплаты -->
       <fieldset>
         <legend>Способ оплаты</legend>
-        <label>
-          <input type="radio" x-model="form.paymentMethod" value="card" required> Банковской картой
-        </label>
-        <label>
-          <input type="radio" x-model="form.paymentMethod" value="dolyami"> Долями от Т-Банк
-        </label>
+        <label><input type="radio" x-model="form.paymentMethod" value="card" required> Банковской картой</label>
+        <label><input type="radio" x-model="form.paymentMethod" value="dolyami"> Долями от Т-Банк</label>
       </fieldset>
 
-      <!-- Кнопка отправки -->
       <button type="submit" class="submit-order-btn">Оплатить заказ</button>
       <p class="form-agreement">Нажимая «Оплатить заказ», вы соглашаетесь с условиями политики конфиденциальности и оферты</p>
     </form>
-
-    <!-- Сообщение об успехе -->
-    <div x-show="orderPlaced" class="success-message">
-      <h2>ВАШ ЗАКАЗ УСПЕШНО ОФОРМЛЕН</h2>
-      <p>НОМЕР ВАШЕГО ЗАКАЗА <strong x-text="orderNumber"></strong></p>
-      <p>На указанный email (<span x-text="form.email"></span>) отправлено подтверждение.</p>
-      <a href="/">Вернуться на главную</a>
-    </div>
   </div>
 </section>
 
@@ -124,46 +83,52 @@
   function checkoutForm() {
     return {
       cartItems: [],
+      discount: 0,
       form: {
-        email: '',
-        telegram: '',
-        phone: '',
-        city: '',
-        address: '',
-        deliveryMethod: '',
-        pickupPoint: '',
-        fullName: '',
-        inn: '',
-        promocode: '',
-        agree: false,
-        paymentMethod: ''
+        email: '', telegram: '', phone: '',
+        city: '', address: '',
+        deliveryMethod: '', pickupPoint: '',
+        fullName: '', inn: '', promocode: '',
+        agree: false, paymentMethod: ''
       },
-      orderPlaced: false,
-      orderNumber: '',
       get total() {
         return this.cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
       },
       loadCart() {
+        if (!Alpine.store('auth').isAuthenticated) {
+          window.dispatchEvent(new CustomEvent('open-login'));
+          window.location.href = '/';
+          return;
+        }
         this.cartItems = JSON.parse(localStorage.getItem('uyo_cart') || '[]');
+        if (this.cartItems.length === 0) {
+          window.location.href = '/cart';
+          return;
+        }
+        const user = Alpine.store('auth').user;
+        if (user) {
+          this.discount = user.discount || 5;
+          this.form.email = user.email || '';
+          this.form.phone = user.phone || '';
+        }
       },
       async submitOrder() {
-        const orderData = {
-          cart: this.cartItems,
-          total: this.total,
-          ...this.form
-        };
+        const orderData = { cart: this.cartItems, total: this.total, ...this.form };
         try {
-          const response = await fetch('/checkout', {
+          const res = await fetch('/checkout', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + Alpine.store('auth').token
+            },
             body: JSON.stringify(orderData)
           });
-          const result = await response.json();
-          if (response.ok) {
-            this.orderNumber = result.order_number;
-            this.orderPlaced = true;
+          const data = await res.json();
+          if (res.ok) {
             localStorage.removeItem('uyo_cart');
             window.dispatchEvent(new CustomEvent('cart-updated'));
+            await Alpine.store('auth').refresh();
+            window.location.href = '/order-success?number=' + encodeURIComponent(data.order_number) + '&track=' + encodeURIComponent(data.cdek_track);
           } else {
             alert('Ошибка оформления заказа');
           }

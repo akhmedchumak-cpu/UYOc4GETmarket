@@ -5,27 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UYO / C4 GET MARKET</title>
 
-    <!-- Шрифт Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-
-    <!-- Swiper CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
-
-    <!-- Наши стили -->
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
 
-    <!-- ПРЕЛОАДЕР (мигающий логотип) -->
     <div id="preloader">
         <div class="preloader-logo">
             <span class="logo-text">UYO</span>
         </div>
     </div>
 
-    <!-- ХЕДЕР (фиксированная плашка) -->
     <header class="header" x-data="{ catalogOpen: false }">
         <div class="container header-inner">
             <a href="/" class="logo">UYO</a>
@@ -45,15 +38,26 @@
                     &#128722; Корзина
                     <span x-show="$store.cart.count > 0" class="cart-count" x-text="$store.cart.count"></span>
                 </a>
+                <template x-if="!$store.auth.isAuthenticated">
+                    <button class="nav-link auth-btn" @click="$dispatch('open-login')">ВХОД</button>
+                </template>
+                <template x-if="$store.auth.isAuthenticated">
+                    <div class="nav-item" x-data="{ open: false }">
+                        <span class="nav-link" @click="open = !open" x-text="$store.auth.user?.email"></span>
+                        <div class="catalog-dropdown" x-show="open" @click.away="open = false" x-transition>
+                            <a href="/account">Личный кабинет</a>
+                            <a href="#" @click.prevent="$store.auth.logout()">Выйти</a>
+                        </div>
+                    </div>
+                </template>
             </nav>
         </div>
     </header>
 
-<main class="page-content">
-    {% block content %}{% endblock %}
-</main>
+    <main class="page-content">
+        {% block content %}{% endblock %}
+    </main>
 
-    <!-- ФУТЕР -->
     <footer class="footer">
         <div class="container footer-grid">
             <div class="footer-links">
@@ -63,11 +67,19 @@
                 <a href="/privacy">КОНФИДЕНЦИАЛЬНОСТЬ</a>
             </div>
             <div class="footer-socials">
-                <a href="#"><img src="/static/img/logotelegram.jpg" alt="Telegram" class="social-icon"></a>
-                <a href="#"><img src="/static/img/logoinstagram.png" alt="Instagram" class="social-icon"></a>
+                <a href="https://t.me/armanisexchange" target="_blank" rel="noopener" title="Telegram">
+                    <img src="/static/img/logotelegram.jpeg" alt="Telegram" class="social-icon"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+                    <span class="social-fallback" style="display:none;">TG</span>
+                </a>
+                <a href="https://instagram.com/uyoartgallery" target="_blank" rel="noopener" title="Instagram">
+                    <img src="/static/img/logoinstagram.png" alt="Instagram" class="social-icon"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+                    <span class="social-fallback" style="display:none;">IG</span>
+                </a>
             </div>
             <div class="footer-subscribe">
-                <form action="/api/v1/subscribe" method="POST" @submit.prevent="subscribe($event)">
+                <form action="#" method="POST" @submit.prevent>
                     <input type="email" placeholder="Ваш email" required>
                     <label><input type="checkbox" required> Согласие на обработку данных</label>
                     <button type="submit">Подписаться</button>
@@ -79,54 +91,205 @@
         </div>
     </footer>
 
-    <!-- Скрипты -->
+    <!-- МОДАЛКА ВХОДА / РЕГИСТРАЦИИ -->
+    <div x-data="loginModal()" x-show="open" x-transition.opacity
+         x-on:open-login.window="open = true"
+         class="modal-overlay" @click.self="open = false" style="display: none;">
+        <div class="modal">
+            <button class="modal-close" @click="open = false">×</button>
+
+            <template x-if="mode === 'login'">
+                <form @submit.prevent="doLogin">
+                    <h2 class="modal-title">Вход</h2>
+                    <input type="text" x-model="form.login" placeholder="Email или телефон" required>
+                    <input type="password" x-model="form.password" placeholder="Пароль" required>
+                    <a href="/reset-password" class="small-link">Забыли пароль?</a>
+                    <button type="submit" class="modal-btn">Войти</button>
+                    <p class="modal-switch">Нет аккаунта?
+                        <a href="#" @click.prevent="mode = 'register'; error = ''">Зарегистрироваться</a>
+                    </p>
+                    <p x-show="error" class="modal-error" x-text="error"></p>
+                </form>
+            </template>
+
+            <template x-if="mode === 'register'">
+                <form @submit.prevent="doRegister">
+                    <h2 class="modal-title">Регистрация</h2>
+                    <input type="email" x-model="form.email" placeholder="Email" required>
+                    <input type="tel" x-model="form.phone" placeholder="Телефон (+7...)" required>
+                    <input type="password" x-model="form.password" placeholder="Пароль" required>
+                    <input type="password" x-model="form.password2" placeholder="Повторите пароль" required>
+                    <button type="submit" class="modal-btn">Создать аккаунт</button>
+                    <p class="modal-switch">Уже есть аккаунт?
+                        <a href="#" @click.prevent="mode = 'login'; error = ''">Войти</a>
+                    </p>
+                    <p x-show="error" class="modal-error" x-text="error"></p>
+                </form>
+            </template>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script src="/static/js/main.js"></script>
-<script>
-    document.addEventListener('alpine:init', () => {
-        // Корзина
-        Alpine.store('cart', {
-            items: JSON.parse(localStorage.getItem('uyo_cart') || '[]'),
-            get count() {
-                return this.items.reduce((sum, item) => sum + item.quantity, 0);
-            },
-            refresh() {
-                this.items = JSON.parse(localStorage.getItem('uyo_cart') || '[]');
-            }
-        });
 
-        // Избранное
-        Alpine.store('favorites', {
-            items: JSON.parse(localStorage.getItem('uyo_favorites') || '[]'),
-            get count() {
-                return this.items.length;
-            },
-            isFavorite(productId) {
-                return this.items.some(item => item.id === productId);
-            },
-            toggle(product) {
-                const index = this.items.findIndex(item => item.id === product.id);
-                if (index > -1) {
-                    this.items.splice(index, 1);
-                } else {
-                    this.items.push(product);
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.store('auth', {
+                token: localStorage.getItem('uyo_token') || null,
+                user: JSON.parse(localStorage.getItem('uyo_user') || 'null'),
+                get isAuthenticated() { return !!this.token; },
+                setAuth(token, user) {
+                    this.token = token;
+                    this.user = user;
+                    localStorage.setItem('uyo_token', token);
+                    localStorage.setItem('uyo_user', JSON.stringify(user));
+                },
+                logout() {
+                    this.token = null;
+                    this.user = null;
+                    localStorage.removeItem('uyo_token');
+                    localStorage.removeItem('uyo_user');
+                    localStorage.removeItem('uyo_cart');
+                    Alpine.store('favorites').items = [];
+                    Alpine.store('cart').items = [];
+                    window.location.href = '/';
+                },
+                async refresh() {
+                    if (!this.token) return;
+                    try {
+                        const res = await fetch('/api/me', {
+                            headers: { 'Authorization': 'Bearer ' + this.token }
+                        });
+                        if (res.ok) {
+                            this.user = await res.json();
+                            localStorage.setItem('uyo_user', JSON.stringify(this.user));
+                        } else if (res.status === 401) {
+                            this.logout();
+                        }
+                    } catch (e) {}
                 }
-                localStorage.setItem('uyo_favorites', JSON.stringify(this.items));
-            },
-            refresh() {
-                this.items = JSON.parse(localStorage.getItem('uyo_favorites') || '[]');
+            });
+
+            Alpine.store('cart', {
+                items: JSON.parse(localStorage.getItem('uyo_cart') || '[]'),
+                get count() {
+                    return this.items.reduce((sum, i) => sum + i.quantity, 0);
+                },
+                refresh() {
+                    this.items = JSON.parse(localStorage.getItem('uyo_cart') || '[]');
+                }
+            });
+
+            Alpine.store('favorites', {
+                items: [],
+                get count() { return this.items.length; },
+                isFavorite(productId) {
+                    return this.items.some(item => item.id === productId);
+                },
+                async load() {
+                    if (!Alpine.store('auth').isAuthenticated) {
+                        this.items = [];
+                        return;
+                    }
+                    try {
+                        const res = await fetch('/api/favorites', {
+                            headers: { 'Authorization': 'Bearer ' + Alpine.store('auth').token }
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            this.items = data.favorites;
+                        }
+                    } catch (e) {}
+                },
+                async toggle(product) {
+                    if (!Alpine.store('auth').isAuthenticated) {
+                        window.dispatchEvent(new CustomEvent('open-login'));
+                        return;
+                    }
+                    try {
+                        const res = await fetch('/api/favorites/toggle', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': 'Bearer ' + Alpine.store('auth').token
+                            },
+                            body: JSON.stringify({ product_id: product.id })
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            this.items = data.favorites;
+                        }
+                    } catch (e) {}
+                }
+            });
+
+            window.addEventListener('cart-updated', () => Alpine.store('cart').refresh());
+        });
+
+        document.addEventListener('alpine:initialized', () => {
+            if (Alpine.store('auth').isAuthenticated) {
+                Alpine.store('favorites').load();
+                Alpine.store('auth').refresh();
             }
         });
 
-        // Слушатели для обновления обоих счётчиков
-        window.addEventListener('cart-updated', () => {
-            Alpine.store('cart').refresh();
-        });
-        window.addEventListener('favorites-updated', () => {
-            Alpine.store('favorites').refresh();
-        });
-    });
-</script>
+        function loginModal() {
+            return {
+                open: false,
+                mode: 'login',
+                error: '',
+                form: { login: '', password: '', email: '', phone: '', password2: '' },
+                async doLogin() {
+                    this.error = '';
+                    try {
+                        const res = await fetch('/api/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ login: this.form.login, password: this.form.password })
+                        });
+                        const data = await res.json();
+                        if (!res.ok) { this.error = data.detail || 'Ошибка входа'; return; }
+                        Alpine.store('auth').setAuth(data.token, data.user);
+                        await Alpine.store('favorites').load();
+                        this.open = false;
+                        this.form = { login: '', password: '', email: '', phone: '', password2: '' };
+                    } catch (e) {
+                        this.error = 'Ошибка соединения';
+                    }
+                },
+                async doRegister() {
+                    this.error = '';
+                    if (this.form.password !== this.form.password2) {
+                        this.error = 'Пароли не совпадают';
+                        return;
+                    }
+                    if (this.form.password.length < 8) {
+                        this.error = 'Пароль минимум 8 символов';
+                        return;
+                    }
+                    try {
+                        const res = await fetch('/api/register', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                email: this.form.email,
+                                phone: this.form.phone,
+                                password: this.form.password
+                            })
+                        });
+                        const data = await res.json();
+                        if (!res.ok) { this.error = data.detail || 'Ошибка регистрации'; return; }
+                        Alpine.store('auth').setAuth(data.token, data.user);
+                        await Alpine.store('favorites').load();
+                        this.open = false;
+                        this.form = { login: '', password: '', email: '', phone: '', password2: '' };
+                    } catch (e) {
+                        this.error = 'Ошибка соединения';
+                    }
+                }
+            }
+        }
+    </script>
 </body>
 </html>

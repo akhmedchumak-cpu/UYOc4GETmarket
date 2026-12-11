@@ -7,16 +7,27 @@
             error: false,
             quantity: 1,
             addToCart() {
+                if (!Alpine.store('auth').isAuthenticated) {
+                    window.dispatchEvent(new CustomEvent('open-login'));
+                    return;
+                }
                 if (!this.selectedSize) {
                     this.error = true;
                     return;
                 }
                 this.error = false;
+                const MAX_QTY = 15;
                 let cart = JSON.parse(localStorage.getItem('uyo_cart') || '[]');
-                let existing = cart.find(item => item.product_id == {{ product.id }} && item.size == this.selectedSize);
+                let existing = cart.find(i => i.product_id == {{ product.id }} && i.size == this.selectedSize);
                 if (existing) {
-                    existing.quantity += this.quantity;
+                    if (existing.quantity + this.quantity > MAX_QTY) {
+                        existing.quantity = MAX_QTY;
+                        alert('Максимум ' + MAX_QTY + ' штук одного товара в корзине.');
+                    } else {
+                        existing.quantity += this.quantity;
+                    }
                 } else {
+                    if (this.quantity > MAX_QTY) this.quantity = MAX_QTY;
                     cart.push({
                         product_id: {{ product.id }},
                         name: '{{ product.name }}',
@@ -56,10 +67,9 @@
         <span>Размеры:</span>
         <div class="size-options">
           {% for size in product.sizes %}
-            <button
-              class="size-btn"
-              :class="{ 'selected': selectedSize === '{{ size }}' }"
-              @click="selectedSize = '{{ size }}'; error = false">
+            <button class="size-btn"
+                    :class="{ 'selected': selectedSize === '{{ size }}' }"
+                    @click="selectedSize = '{{ size }}'; error = false">
               {{ size }}
             </button>
           {% endfor %}
@@ -68,20 +78,19 @@
 
       <div x-show="error" class="size-error">Выберите размер</div>
 
-      <button class="add-to-cart" @click="addToCart()">
-        Добавить в корзину
+      <button class="add-to-cart" @click="addToCart()">Добавить в корзину</button>
+
+      <button class="fav-btn-detail"
+              @click="$store.favorites.toggle({
+                  id: {{ product.id }},
+                  name: '{{ product.name }}',
+                  image: '{{ product.image }}',
+                  price: {{ product.price }}
+              })"
+              :class="{ 'is-favorite': $store.favorites.isFavorite({{ product.id }}) }">
+        <span x-text="$store.favorites.isFavorite({{ product.id }}) ? '♥' : '♡'"></span>
+        <span>В избранное</span>
       </button>
-        <button class="fav-btn-detail"
-        @click="$store.favorites.toggle({
-            id: {{ product.id }},
-            name: '{{ product.name }}',
-            image: '{{ product.image }}',
-            price: {{ product.price }}
-        })"
-        :class="{ 'is-favorite': $store.favorites.isFavorite({{ product.id }}) }">
-    <span x-text="$store.favorites.isFavorite({{ product.id }}) ? '♥' : '♡'"></span>
-    <span>В избранное</span>
-        </button>
     </div>
   </div>
 </section>

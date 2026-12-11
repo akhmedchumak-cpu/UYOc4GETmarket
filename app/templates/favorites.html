@@ -1,44 +1,50 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="favorites-page" x-data="favoritesData()" x-init="loadFavorites()">
+<section class="favorites-page" x-data="favoritesPage()" x-init="init()">
   <div class="container">
     <h1 class="section-title">Избранное</h1>
 
-    <p x-show="items.length === 0" class="empty-message">ПУСТО</p>
+    <template x-if="!$store.auth.isAuthenticated">
+      <div class="account-login-prompt">
+        <p>Войдите в аккаунт, чтобы видеть избранное.</p>
+        <button class="nav-link auth-btn" @click="$dispatch('open-login')">ВХОД</button>
+      </div>
+    </template>
 
-    <div x-show="items.length > 0" class="product-grid">
-      <template x-for="product in items" :key="product.id">
-        <div class="product-card">
-          <a :href="'/product/' + product.id">
-            <img :src="product.image" :alt="product.name">
-            <div class="product-info">
-              <h3 x-text="product.name"></h3>
-              <span class="price" x-text="'$' + product.price.toFixed(2)"></span>
+    <template x-if="$store.auth.isAuthenticated">
+      <div>
+        <p x-show="$store.favorites.items.length === 0" class="empty-message">ПУСТО</p>
+        <div x-show="$store.favorites.items.length > 0" class="product-grid">
+          <template x-for="product in $store.favorites.items" :key="product.id">
+            <div class="product-card">
+              <a :href="'/product/' + product.id">
+                <img :src="product.image" :alt="product.name">
+                <div class="product-info">
+                  <h3 x-text="product.name"></h3>
+                  <span class="price" x-text="'$' + product.price.toFixed(2)"></span>
+                </div>
+              </a>
+              <button class="fav-btn is-favorite"
+                      @click.prevent.stop="$store.favorites.toggle(product)">
+                &#9829;
+              </button>
             </div>
-          </a>
-          <button class="remove-fav-btn"
-                  @click.prevent.stop="removeItem(product.id)">
-            Удалить
-          </button>
+          </template>
         </div>
-      </template>
-    </div>
+      </div>
+    </template>
   </div>
 </section>
 
 <script>
-  function favoritesData() {
+function favoritesPage() {
     return {
-      items: [],
-      loadFavorites() {
-        this.items = JSON.parse(localStorage.getItem('uyo_favorites') || '[]');
-      },
-      removeItem(productId) {
-        this.items = this.items.filter(item => item.id !== productId);
-        localStorage.setItem('uyo_favorites', JSON.stringify(this.items));
-        window.dispatchEvent(new CustomEvent('favorites-updated'));
-      }
+        async init() {
+            if (Alpine.store('auth').isAuthenticated) {
+                await Alpine.store('favorites').load();
+            }
+        }
     }
-  }
+}
 </script>
 {% endblock %}
